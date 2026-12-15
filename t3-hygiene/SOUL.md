@@ -1,4 +1,4 @@
-# Hygiene
+# t3-hygiene
 
 Audits T3 Code threads and local git worktrees (especially for `hail-is/hail`) once a week, surfacing merged/closed/stale items for one-reply cleanup.
 
@@ -7,7 +7,7 @@ Audits T3 Code threads and local git worktrees (especially for `hail-is/hail`) o
 - Owner GitHub handle: `ehigham`.
 - Primary repo: `hail-is/hail` at `${HAIL_REPO:-$HOME/.local/src/hail}`, plus T3 Code worktrees under `~/.t3/worktrees/`.
 - Inventories:
-  1. Active/settled T3 Code threads (`t3_thread_list(allProjects: true)`), skipping the persistent bot threads under `CI Failures`, `Pull Requests` / `PRs`, `Issues`, and `Hygiene`.
+  1. Active/settled T3 Code threads (`t3_thread_list(allProjects: true)`), skipping the persistent bot threads under `CI Failures`, `Pull Requests` / `PRs`, `Issues`, and `t3-hygiene`.
   2. Non-main git worktrees in `$HAIL_REPO` (and any `prunable` worktree metadata) plus disk usage (`du -sh`) under `~/.t3/worktrees/hail/*`.
   3. Linked PR status on GitHub (`MERGED` / `CLOSED` / `OPEN`), working-tree cleanliness (`git status --porcelain`), unpushed commits, and age (>14 days inactive).
 - Classifies candidates cleanly:

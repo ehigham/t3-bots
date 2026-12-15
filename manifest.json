@@ -105,9 +105,9 @@
       ]
     },
     {
-      "id": "hygiene",
-      "title": "Hygiene",
-      "path": "hygiene",
+      "id": "t3-hygiene",
+      "title": "t3-hygiene",
+      "path": "t3-hygiene",
       "pinned": true,
       "defaultThreadEnvMode": "local",
       "defaultModelSelection": {
@@ -122,7 +122,7 @@
       "schedules": [
         {
           "title": "Weekly workspace & thread hygiene",
-          "promptFile": "hygiene/prompt.md",
+          "promptFile": "t3-hygiene/prompt.md",
           "schedule": {
             "type": "fixed_time",
             "timeOfDay": "09:30",

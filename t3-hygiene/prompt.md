@@ -1,5 +1,5 @@
 Resolve your canonical home and local Hail checkout first (do NOT read/write relative paths inside a T3 worktree checkout):
-`BOT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-bots/hygiene"`
+`BOT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-bots/t3-hygiene"`
 `HAIL_REPO="${HAIL_REPO:-$HOME/.local/src/hail}"`
 
 Read `"$BOT_HOME/SOUL.md"` and `"$BOT_HOME/MEMORY.md"`.
@@ -11,7 +11,7 @@ Perform a strictly read-only weekly audit of T3 Code threads and local git workt
 
 1. **Inspect T3 Code threads:**
    - Call `t3_thread_list(allProjects: true, limit: 100)`.
-   - Exclude persistent bot threads (threads whose project is `CI Failures`, `Pull Requests`, `PRs`, `Issues`, or `Hygiene`) and any thread currently `running` or `waiting`.
+   - Exclude persistent bot threads (threads whose project is `CI Failures`, `Pull Requests`, `PRs`, `Issues`, or `t3-hygiene`) and any thread currently `running` or `waiting`.
    - For each remaining thread:
      - If it has linked `pullRequests`, check their current state (`gh pr view --repo hail-is/hail <n> --json state,mergedAt,url` if needed).
      - Flag the thread if:

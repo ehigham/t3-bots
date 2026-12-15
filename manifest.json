@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "baseDirVar": "XDG_DATA_HOME",
+  "defaultBaseDir": "$HOME/.local/share/t3-bots",
+  "bots": [
+    {
+      "id": "ci-failures",
+      "title": "CI Failures",
+      "path": "ci-failures",
+      "pinned": true,
+      "defaultThreadEnvMode": "local",
+      "defaultModelSelection": {
+        "instanceId": "claudeAgent",
+        "model": "claude-sonnet-5-5",
+        "options": {
+          "effort": "medium"
+        }
+      },
+      "projectIcon": {
+        "kind": "lucide",
+        "name": "activity",
+        "color": "amber"
+      },
+      "schedules": [
+        {
+          "title": "CI failures & ci.hail.is auto-retry",
+          "promptFile": "ci-failures/prompt.md",
+          "schedule": {
+            "type": "interval",
+            "everyMs": 900000
+          },
+          "bindToCurrentThread": false,
+          "freshSession": true,
+          "enabledByDefault": true
+        }
+      ]
+    },
+    {
+      "id": "pull-request-review",
+      "title": "PRs",
+      "path": "pull-request-review",
+      "pinned": true,
+      "defaultThreadEnvMode": "local",
+      "defaultModelSelection": {
+        "instanceId": "claudeAgent",
+        "model": "claude-haiku-5-5"
+      },
+      "projectIcon": {
+        "kind": "lucide",
+        "name": "git-pull-request",
+        "color": "indigo"
+      },
+      "schedules": [
+        {
+          "title": "PR review requests, @mentions & replies",
+          "promptFile": "pull-request-review/prompt.md",
+          "schedule": {
+            "type": "interval",
+            "everyMs": 3600000
+          },
+          "bindToCurrentThread": false,
+          "freshSession": true,
+          "enabledByDefault": true
+        }
+      ]
+    }
+  ],
+  "repoScripts": [
+    {
+      "matchRepo": "hail-is/hail",
+      "fallbackTitle": "hail",
+      "script": {
+        "id": "setup-venv",
+        "name": "Setup worktree venv (uv CoW + Java 21)",
+        "command": "exec \"${XDG_DATA_HOME:-$HOME/.local/share}/t3-bots/hail/setup-worktree.sh\"",
+        "icon": "configure",
+        "runOnWorktreeCreate": true,
+        "async": false
+      }
+    }
+  ]
+}

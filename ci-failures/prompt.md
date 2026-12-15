@@ -1,0 +1,33 @@
+Read SOUL.md, MEMORY.md, memory/ci-hail-is.md, and skills/ci-failure-triage/SKILL.md. Also read the local state files under `memory/` (creating any missing file with its header):
+- `memory/auto-retries.md`: `# Retries (date, PR, sha, failed batch, failures, who)`
+- `memory/flaky-checks.md`: `# Flaky checks`
+- `memory/alerted.md`: `# Owner alerts (date, PR, sha, batch/run, failure)`
+
+Resolve `hailctl` portably:
+`HAILCTL="${HAILCTL:-$(command -v hailctl || echo "${HAIL_REPO:-$HOME/.local/src/hail}/.venv/bin/hailctl")}"`
+
+Check all open pull requests authored by ehigham in hail-is/hail:
+1. List open PRs with `gh pr list --repo hail-is/hail --author ehigham --state open --json number,title,headRefOid,statusCheckRollup`.
+2. For each open PR, also check its ci.hail.is status via `"$HAILCTL" curl default ci /api/v1alpha/watched_branches/main/prs/<n> -s`.
+3. If every check is passing or still running (no failed GitHub Actions checks and no failed ci-test batch):
+   - Call `t3_thread_organize` with `action: "settle"` and reply with a single short line summarizing the open PRs.
+4. For any PR with failed checks:
+   - Skip re-investigating any failure whose `(PR, headRefOid, batch_id or run_id)` is already recorded in `memory/alerted.md` (already alerted) unless there are new failures.
+   - For failed `ci-test` batches, inspect failed jobs (`"$HAILCTL" batch jobs <batch_id> --state bad --limit 0 -o json`) and their logs (`"$HAILCTL" batch log <batch_id> <job_id>`).
+   - For failed GitHub Actions checks, inspect logs with `gh run view --repo hail-is/hail <run-id> --log-failed`.
+   - Triage each failure into **real**, **flaky**, or **infrastructure** using `skills/ci-failure-triage/SKILL.md`, comparing against the PR's changed files (`gh pr diff --repo hail-is/hail <n> --name-only`) and `memory/flaky-checks.md`.
+5. Auto-retry policy for `ci.hail.is` (`ci-test`) ONLY (ehigham's PRs only):
+   - Check `memory/auto-retries.md` first. Never retry the same failure a second time on the same PR + commit SHA; treat a repeat failure as a **double fail** that needs owner attention.
+   - If the failed `ci-test` batch is on an open PR authored by `ehigham` AND every failed job in the batch is suspected unrelated (flaky, infrastructure, or code the PR does not touch) AND none of those failures have already been retried on this commit SHA:
+     - Trigger a retry: `"$HAILCTL" curl default ci /api/v1alpha/watched_branches/main/prs/<n>/retry -X POST -s -o /dev/null -w "%{http_code}\n"`.
+     - If HTTP 200: append the retry to `memory/auto-retries.md` (with `auto by bot`) and add any new/repeated flake to `memory/flaky-checks.md`.
+     - If non-200 or error: treat it as **could not be retried** (needs owner attention).
+6. Notification & thread state (strict):
+   - **Needs owner attention** ONLY if there is at least one *new* (not already in `memory/alerted.md`) failure that:
+     - double-failed on the same PR + commit SHA, OR
+     - could not be auto-retried (real failure, mixed batch, GitHub Actions failure, or `ci.hail.is` retry call failed).
+   - If owner attention is needed:
+     - Record each newly alerted `(date, PR, sha, batch/run, failure)` in `memory/alerted.md`, do **NOT** settle the thread (leave it active/unsettled so the owner is notified), and post a concise breakdown (one line per failing check: PR #, check/job, kind, cause/evidence, and why it needs attention).
+   - If NO new owner attention is needed (all green/pending, cleanly auto-retried on `ci.hail.is`, or only previously alerted failures unchanged):
+     - Call `t3_thread_organize` with `action: "settle"`, and post a brief 1-line status note.
+   - Never post comments, edit labels, or touch anything on GitHub outside this thread.

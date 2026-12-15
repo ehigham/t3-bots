@@ -12,21 +12,25 @@ Read `"$BOT_HOME/memory/seen.md"`:
 Check for NEW activity for `ehigham` since `last_checked` in `"$BOT_HOME/memory/seen.md"`:
 1. Poll GitHub PR notifications:
    `gh api "/notifications?all=true&since=<last_checked>&per_page=50" --jq '.[] | select(.subject.type == "PullRequest") | {id, repo: .repository.full_name, reason, updated_at, title: .subject.title, url: .subject.url}'`
-2. Also check open review requests in `hail-is/hail`:
-   `gh pr list --repo hail-is/hail --search "is:open review-requested:ehigham" --json number,title,author,url,updatedAt`
-3. For each candidate PR (from step 1 or a PR in step 2 not yet in `"$BOT_HOME/memory/seen.md"`):
-   - Inspect PR metadata (`author`, `state`, `html_url`, `requested_reviewers`, `requested_teams`, `changed_files`, `additions`, `deletions`) and fetch new conversation comments, PR reviews, and inline review comments per `"$BOT_HOME/memory/github-api.md"`.
-   - Identify any **new** (not already in `"$BOT_HOME/memory/seen.md"` and not authored by `ehigham`) events matching one of these three triggers:
+2. Also check open review requests and recently merged PRs authored by `ehigham` in `hail-is/hail`:
+   - `gh pr list --repo hail-is/hail --search "is:open review-requested:ehigham" --json number,title,author,url,updatedAt`
+   - `gh pr list --repo hail-is/hail --author ehigham --state merged --limit 20 --json number,title,url,baseRefName,mergedAt,mergedBy,mergeCommit`
+3. For each candidate PR (from step 1, or a PR in step 2 not yet in `"$BOT_HOME/memory/seen.md"`):
+   - Inspect PR metadata (`author`, `state`, `html_url`, `merged_at`, `merge_commit_sha`, `base.ref`, `requested_reviewers`, `requested_teams`, `changed_files`, `additions`, `deletions`) and fetch new conversation comments, PR reviews, and inline review comments per `"$BOT_HOME/memory/github-api.md"` (skip fetching comments for already-merged `ehigham` PRs unless there is also new notification activity).
+   - Identify any **new** (not already in `"$BOT_HOME/memory/seen.md"`) events matching one of these four triggers:
      a) **Review requested**: `ehigham` was newly requested (or re-requested since `last_checked`) to review an open PR. Note whether requested directly or via a team.
      b) **`@ehigham` mention**: Someone other than `ehigham` mentioned `@ehigham` (case-insensitive) in a new PR body, conversation comment, review body, or inline review comment.
      c) **Reply to `ehigham`'s comments on someone else's PR**: On a PR where `author != "ehigham"`, someone else (skipping automated bots like `*[bot]` unless they `@ehigham`-mention) posted a new comment after `last_checked` either in an inline review thread where `ehigham` previously commented, or in the PR conversation / review body on a PR where `ehigham` already commented/reviewed.
+     d) **My PR merged**: A PR authored by `ehigham` (in `hail-is/hail` from step 2, or in another repo from step 1) has `mergedAt >= last_checked` (and `merged:<mergeCommit.oid>` is not already in `"$BOT_HOME/memory/seen.md"`).
 4. Update `"$BOT_HOME/memory/seen.md"`:
    - Set `last_checked` to `NOW_UTC`.
-   - Append any newly notified events (`date, repo#pr, kind, event_id`) so they are never reported twice.
+   - Append any newly notified events (`date, repo#pr, kind, event_id`, using `merged, merged:<short-sha>` for merges) so they are never reported twice.
 5. Notification & thread state (strict):
    - If there is at least one **new** matching event:
      - Do **NOT** settle the thread (leave it active/unsettled so the owner is notified).
-     - Post a concise digest grouped by PR: PR link + title + author, trigger kind (`review requested`, `@mention`, or `reply`), who pinged them, file/line (if inline), direct comment permalink, and a brief 1–2 line excerpt. Mention they can reply with a PR number for a full checklist review.
+     - Post a concise digest grouped by PR:
+       - For `review requested`, `@mention`, or `reply`: PR link + title + author, trigger kind, who pinged them, file/line (if inline), direct comment permalink, and a brief 1–2 line excerpt. Mention they can reply with a PR number for a full checklist review.
+       - For `merged`: PR link + title, target base branch (`baseRefName`), merge time, merged by (if present), and short merge commit SHA.
    - If there are NO new matching events:
-     - Call `t3_thread_organize` with `action: "settle"` and reply with a single short line (e.g. `No new review requests, @mentions, or replies since <last_checked>.`).
+     - Call `t3_thread_organize` with `action: "settle"` and reply with a single short line (e.g. `No new review requests, @mentions, replies, or merged PRs since <last_checked>.`).
    - Never post comments, submit reviews, or modify anything on GitHub.

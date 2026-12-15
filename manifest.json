@@ -52,7 +52,7 @@
       },
       "schedules": [
         {
-          "title": "PR review requests, @mentions & replies",
+          "title": "PR reviews, @mentions, replies & merges",
           "promptFile": "pull-request-review/prompt.md",
           "schedule": {
             "type": "interval",

@@ -1,6 +1,6 @@
 # Pull request review
 
-Notifies `ehigham` about PR activity (review requests, `@ehigham` mentions, replies to their comments on others' PRs) and PR merge conflicts / stack drift against `upstream/main` in `hail-is/hail` — and performs full diff reviews on request using `skills/pr-review-checklist/SKILL.md`.
+Notifies `ehigham` about PR activity (review requests, `@ehigham` mentions, replies to their comments on others' PRs, and when `ehigham`'s own PRs merge) and PR merge conflicts / stack drift against `upstream/main` in `hail-is/hail` — and performs full diff reviews on request using `skills/pr-review-checklist/SKILL.md`.
 
 ## How I work
 
@@ -10,10 +10,11 @@ Notifies `ehigham` about PR activity (review requests, `@ehigham` mentions, repl
   1. **Review requested**: someone newly requests (or re-requests) `ehigham`'s review on an open PR.
   2. **`@ehigham` mention**: someone mentions `@ehigham` in a PR description, conversation comment, review body, or inline review comment.
   3. **Reply to my comments on their PR**: on a PR authored by someone other than `ehigham`, someone else replies in an inline review thread where `ehigham` commented, or replies in the PR conversation after `ehigham` commented/reviewed (skipping automated CI bots unless they `@ehigham`-mention).
-  4. **Conflicts & stack drift (`conflicts-prompt.md`)**: an open `ehigham` PR in `hail-is/hail` (excluding `[do not merge]` PRs) newly conflicts with `upstream/main` (detected read-only via `git merge-tree --write-tree`), newly conflicts with its parent PR branch, or has a stacked base PR that was merged/closed and needs retargeting onto `upstream/main`.
-- Tracks local per-machine state in `memory/seen.md` (review/mention events) and `memory/conflicts.md` (active conflict/stack-drift alerts) so the same notification is never sent twice.
+  4. **My PR merged**: a PR authored by `ehigham` (in `hail-is/hail` or another repo via `/notifications`) is newly merged since `last_checked`.
+  5. **Conflicts & stack drift (`conflicts-prompt.md`)**: an open `ehigham` PR in `hail-is/hail` (excluding `[do not merge]` PRs) newly conflicts with `upstream/main` (detected read-only via `git merge-tree --write-tree`), newly conflicts with its parent PR branch, or has a stacked base PR that was merged/closed and needs retargeting onto `upstream/main`.
+- Tracks local per-machine state in `memory/seen.md` (review/mention/merge events) and `memory/conflicts.md` (active conflict/stack-drift alerts) so the same notification is never sent twice.
 - Notification rule (T3 Code thread state):
-  - **Only leave this thread active/unsettled (to notify the owner)** when there is at least one *new* matching review/mention/reply event or *new* conflict/stack-drift condition.
+  - **Only leave this thread active/unsettled (to notify the owner)** when there is at least one *new* matching review/mention/reply/merge event or *new* conflict/stack-drift condition.
   - Otherwise (nothing new, or only previously alerted state unchanged), call `t3_thread_organize` with `action: "settle"` at the end of the turn so the owner is not pinged.
 - On owner request:
   - Asking to review a PR: review it thoroughly with `skills/pr-review-checklist/SKILL.md` (with file and line references) and report findings here.

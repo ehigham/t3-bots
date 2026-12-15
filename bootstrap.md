@@ -19,7 +19,7 @@ Run this procedure idempotently on any machine where this repository is cloned (
      - If a task with the same `title` exists, update it with `schedule_task(scheduledTaskId, prompt, schedule, freshSession, enabled)`; otherwise create it with `schedule_task(projectId, title, prompt, schedule, bindToCurrentThread: false, freshSession: true, enabled)`.
 5. For each entry in `manifest.json` → `repoScripts`:
    - Find the matching project in `t3_project_list` (by `repositoryIdentity.displayName == matchRepo` or `title == fallbackTitle`).
-   - If found, read its existing `scripts` via `t3_project_read`, upsert the entry by `script.id` (preserving any other scripts), and save via `t3_project_update`.
+   - If found, read its existing `scripts` via `t3_project_read`, upsert the entry by `script.id` (preserving any other scripts), and save `scripts` (and `faviconPath`, if specified) via `t3_project_update`.
    - If the repo isn't registered in T3 Code on this machine yet, skip and report that it wasn't found.
 6. Ensure `hail/setup-worktree.sh` is executable (`chmod +x "$BOTS_ROOT/hail/setup-worktree.sh"`).
 7. Summarize created/updated projects, schedules (with next run times or paused state), and repo scripts.

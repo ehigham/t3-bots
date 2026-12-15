@@ -109,6 +109,7 @@
     {
       "matchRepo": "hail-is/hail",
       "fallbackTitle": "hail",
+      "faviconPath": "website/website/static/hail_logo_sq.ico",
       "script": {
         "id": "setup-venv",
         "name": "Setup worktree venv (uv CoW + Java 21)",

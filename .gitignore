@@ -1,8 +1,10 @@
-# Local per-machine bot memory & polling state (auto-created on first run)
+# Local per-machine bot memory, polling state & failure reports (auto-created on first run)
 **/memory/seen.md
 **/memory/alerted.md
 **/memory/auto-retries.md
 **/memory/flaky-checks.md
+**/memory/conflicts.md
+**/reports/
 
 # OS noise
 .DS_Store

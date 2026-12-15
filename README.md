@@ -6,8 +6,9 @@ Portable T3 Code bot personas, memory, skills, schedules, and worktree setup scr
 
 - `manifest.json` — Declarative T3 Code projects, scripts, and scheduled tasks.
 - `bootstrap.md` — Instructions for any T3 Code agent to apply `manifest.json` on a new machine.
-- `ci-failures/` — Triages `hail-is/hail` CI failures and auto-retries unrelated `ci.hail.is` runs once per SHA.
-- `pull-request-review/` — Notifies on PR review requests, `@ehigham` mentions, and replies on others' PRs; runs full checklist reviews on request.
+- `ci-failures/` — Triages `hail-is/hail` CI failures, auto-retries unrelated `ci.hail.is` runs once per SHA, writes failure reports under `reports/`, and breaks out into a `hail` worktree thread on request.
+- `pull-request-review/` — Notifies on PR review requests, `@ehigham` mentions, replies on others' PRs, and merge conflicts / stacked-PR drift against `upstream/main`; runs full checklist reviews or rebase breakouts on request.
+- `issues/` — Watches `hail-is/hail` for newly opened issues and supports on-demand investigation breakouts into a `hail` worktree thread.
 - `hail/setup-worktree.sh` — Cross-platform `runOnWorktreeCreate` script (uv hardlink/reflink `.venv` + `-e hail/python` + Java 21 detection).
 
 ## Setup on a new machine (Linux or macOS with `$ZDOTDIR` XDG vars)

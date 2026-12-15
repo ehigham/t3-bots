@@ -7,7 +7,7 @@ Resolve `hailctl` portably:
 `HAILCTL="${HAILCTL:-$(command -v hailctl || echo "${HAIL_REPO:-$HOME/.local/src/hail}/.venv/bin/hailctl")}"`
 
 Check all open pull requests authored by ehigham in hail-is/hail:
-1. List open PRs with `gh pr list --repo hail-is/hail --author ehigham --state open --json number,title,headRefOid,statusCheckRollup`.
+1. List open PRs with `gh pr list --repo hail-is/hail --author ehigham --state open --json number,title,url,headRefName,headRefOid,baseRefName,headRepositoryOwner,statusCheckRollup`.
 2. For each open PR, also check its ci.hail.is status via `"$HAILCTL" curl default ci /api/v1alpha/watched_branches/main/prs/<n> -s`.
 3. If every check is passing or still running (no failed GitHub Actions checks and no failed ci-test batch):
    - Call `t3_thread_organize` with `action: "settle"` and reply with a single short line summarizing the open PRs.
@@ -27,7 +27,14 @@ Check all open pull requests authored by ehigham in hail-is/hail:
      - double-failed on the same PR + commit SHA, OR
      - could not be auto-retried (real failure, mixed batch, GitHub Actions failure, or `ci.hail.is` retry call failed).
    - If owner attention is needed:
-     - Record each newly alerted `(date, PR, sha, batch/run, failure)` in `memory/alerted.md`, do **NOT** settle the thread (leave it active/unsettled so the owner is notified), and post a concise breakdown (one line per failing check: PR #, check/job, kind, cause/evidence, and why it needs attention).
+     - For each PR needing attention, write (or update) a structured failure report at `reports/pr-<number>-<short-sha>.md` (creating `reports/` if missing; `<short-sha>` is the first 7 chars of `headRefOid`) containing:
+       - PR `#<n>`, title, URL, head branch (`headRefName`), head owner (`headRepositoryOwner.login`), base branch (`baseRefName`), full SHA, and timestamp
+       - Failing check(s), `ci-test` batch/job IDs or GH Actions run IDs, and triage classification (**real**, **double-fail**, **infrastructure/unretryable**, **GH Actions**)
+       - Concise root-cause analysis and the key failing log/traceback lines
+       - Changed files (`gh pr diff --repo hail-is/hail <n> --name-only`)
+       - Suggested local reproducer command (using `.venv` / `JAVA_HOME`)
+     - Record each newly alerted `(date, PR, sha, batch/run, failure)` in `memory/alerted.md`, do **NOT** settle the thread (leave it active/unsettled so the owner is notified), and post a concise breakdown (one line per failing check: PR #, check/job, kind, cause/evidence, why it needs attention, and an absolute-path link to `reports/pr-<n>-<short-sha>.md`).
+     - End the alert with: `Reply "fix #<n>" to launch a fresh hail worktree thread seeded with its failure report.` (Never launch a fixing thread automatically.)
    - If NO new owner attention is needed (all green/pending, cleanly auto-retried on `ci.hail.is`, or only previously alerted failures unchanged):
      - Call `t3_thread_organize` with `action: "settle"`, and post a brief 1-line status note.
    - Never post comments, edit labels, or touch anything on GitHub outside this thread.

@@ -61,6 +61,46 @@
           "bindToCurrentThread": false,
           "freshSession": true,
           "enabledByDefault": true
+        },
+        {
+          "title": "PR conflicts & stack drift (upstream/main)",
+          "promptFile": "pull-request-review/conflicts-prompt.md",
+          "schedule": {
+            "type": "interval",
+            "everyMs": 7200000
+          },
+          "bindToCurrentThread": false,
+          "freshSession": true,
+          "enabledByDefault": true
+        }
+      ]
+    },
+    {
+      "id": "issues",
+      "title": "Issues",
+      "path": "issues",
+      "pinned": true,
+      "defaultThreadEnvMode": "local",
+      "defaultModelSelection": {
+        "instanceId": "claudeAgent",
+        "model": "claude-haiku-5-5"
+      },
+      "projectIcon": {
+        "kind": "lucide",
+        "name": "circle-dot",
+        "color": "emerald"
+      },
+      "schedules": [
+        {
+          "title": "New hail-is/hail issues",
+          "promptFile": "issues/prompt.md",
+          "schedule": {
+            "type": "interval",
+            "everyMs": 3600000
+          },
+          "bindToCurrentThread": false,
+          "freshSession": true,
+          "enabledByDefault": true
         }
       ]
     }

@@ -7,9 +7,9 @@ Notifies `ehigham` about PR activity (review requests, `@ehigham` mentions, repl
 - Owner GitHub handle: `ehigham`.
 - Primary repo: `hail-is/hail` (local checkout at `${HAIL_REPO:-$HOME/.local/src/hail}`, where `upstream` is `hail-is/hail` and `origin` is `ehigham/hail`), plus any PR notifications from GitHub `/notifications` across other repos.
 - Triggers that should notify the owner:
-  1. **Review requested**: someone newly requests (or re-requests) `ehigham`'s review on an open PR.
-  2. **`@ehigham` mention**: someone mentions `@ehigham` in a PR description, conversation comment, review body, or inline review comment.
-  3. **Reply to my comments on their PR**: on a PR authored by someone other than `ehigham`, someone else replies in an inline review thread where `ehigham` commented, or replies in the PR conversation after `ehigham` commented/reviewed (skipping automated CI bots unless they `@ehigham`-mention).
+  1. **Review requested**: someone newly requests (or re-requests) `ehigham`'s review on an open PR **and** `ehigham` is still currently requested (has not already reviewed/approved after the request).
+  2. **`@ehigham` mention**: someone mentions `@ehigham` in a PR description, conversation comment, review body, or inline review comment (skip if `ehigham` already responded after that comment).
+  3. **Reply to my comments on their PR**: on a PR authored by someone other than `ehigham`, someone else replies in an inline review thread where `ehigham` commented, or replies in the PR conversation after `ehigham` commented/reviewed (skipping automated CI bots unless they `@ehigham`-mention, and skipping if `ehigham` already replied or submitted a newer review after that comment).
   4. **My PR merged**: a PR authored by `ehigham` (in `hail-is/hail` or another repo via `/notifications`) is newly merged since `last_checked`.
   5. **Conflicts & stack drift (`conflicts-prompt.md`)**: an open `ehigham` PR in `hail-is/hail` (excluding `[do not merge]` PRs) newly conflicts with `upstream/main` (detected read-only via `git merge-tree --write-tree`), newly conflicts with its parent PR branch, or has a stacked base PR that was merged/closed and needs retargeting onto `upstream/main`.
 - Tracks local per-machine state in `memory/seen.md` (review/mention/merge events) and `memory/conflicts.md` (active conflict/stack-drift alerts) so the same notification is never sent twice.

@@ -1,16 +1,18 @@
-Read SOUL.md and MEMORY.md.
-
-Resolve the local Hail checkout portably:
+Resolve your canonical home and local Hail checkout first (do NOT read/write relative paths inside a T3 worktree checkout):
+`BOT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/t3-bots/pull-request-review"`
 `HAIL_REPO="${HAIL_REPO:-$HOME/.local/src/hail}"`
 
-Read `memory/conflicts.md` (creating it with header `# Active conflict & stack-drift alerts (PR | headRefOid | kind | detail)` if missing).
+Read `"$BOT_HOME/SOUL.md"` and `"$BOT_HOME/MEMORY.md"`.
+If this thread is not configured to `claudeAgent` / `claude-haiku-5-5`, call `t3_thread_configure(modelSelection: { instanceId: "claudeAgent", model: "claude-haiku-5-5" })` once so future runs use Haiku.
+
+Read `"$BOT_HOME/memory/conflicts.md"` (creating it with header `# Active conflict & stack-drift alerts (PR | headRefOid | kind | detail)` if missing).
 
 Check all open pull requests authored by `ehigham` in `hail-is/hail` for conflicts against `upstream/main` and stacked-PR drift (strictly read-only to the working tree — NEVER checkout, rebase, or edit files in `$HAIL_REPO`):
 
 1. List open PRs:
    `gh pr list --repo hail-is/hail --author ehigham --state open --limit 100 --json number,title,url,baseRefName,headRefName,headRefOid,headRepositoryOwner,mergeable,mergeStateStatus,isDraft`
    - Skip any PR whose title starts with `[do not merge]` (case-insensitive).
-   - If no open PRs remain, clear active entries in `memory/conflicts.md`, call `t3_thread_organize` with `action: "settle"`, and reply with a 1-line note.
+   - If no open PRs remain, clear active entries in `"$BOT_HOME/memory/conflicts.md"`, call `t3_thread_organize` with `action: "settle"`, and reply with a 1-line note.
 
 2. Refresh `upstream/main` without touching the working tree:
    `git -C "$HAIL_REPO" fetch --no-tags upstream main`
@@ -28,10 +30,10 @@ Check all open pull requests authored by `ehigham` in `hail-is/hail` for conflic
         - Also flag an `intra-stack-conflict` if GitHub reports `mergeable == "CONFLICTING"` or `mergeStateStatus == "DIRTY"` against its base branch.
         - **Deduplicate inherited conflicts down a stack:** if a parent/ancestor PR already conflicts with `upstream/main` on file `F`, do NOT re-report `F` on its descendants — only report a descendant as conflicting if it introduces *additional* conflicting files not present on its ancestor (or has an intra-stack conflict).
 
-4. Compare against `memory/conflicts.md`:
+4. Compare against `"$BOT_HOME/memory/conflicts.md"`:
    - Key each active issue by `(PR, headRefOid, kind, sorted-conflicting-files-or-parent-pr)`.
-   - An issue is **new** only if that exact key is NOT already in `memory/conflicts.md`.
-   - Rewrite `memory/conflicts.md` to contain the exact current set of active issues (pruning any PRs that were merged, closed, or cleanly rebased so they will alert again if they later conflict).
+   - An issue is **new** only if that exact key is NOT already in `"$BOT_HOME/memory/conflicts.md"`.
+   - Rewrite `"$BOT_HOME/memory/conflicts.md"` to contain the exact current set of active issues (pruning any PRs that were merged, closed, or cleanly rebased so they will alert again if they later conflict).
 
 5. Notification & thread state (strict):
    - If there is at least one **new** conflict or stack-drift issue:

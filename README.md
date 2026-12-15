@@ -9,6 +9,7 @@ Portable T3 Code bot personas, memory, skills, schedules, and worktree setup scr
 - `ci-failures/` — Triages `hail-is/hail` CI failures, auto-retries unrelated `ci.hail.is` runs once per SHA, writes failure reports under `reports/`, and breaks out into a `hail` worktree thread on request.
 - `pull-request-review/` — Notifies on PR review requests, `@ehigham` mentions, replies on others' PRs, and merge conflicts / stacked-PR drift against `upstream/main`; runs full checklist reviews or rebase breakouts on request.
 - `issues/` — Watches `hail-is/hail` for newly opened issues and supports on-demand investigation breakouts into a `hail` worktree thread.
+- `hygiene/` — Weekly read-only audit of stale/merged T3 threads and `hail` worktrees, with one-reply archive & prune approval.
 - `hail/setup-worktree.sh` — Cross-platform `runOnWorktreeCreate` script (uv hardlink/reflink `.venv` + `-e hail/python` + Java 21 detection).
 
 ## Setup on a new machine (Linux or macOS with `$ZDOTDIR` XDG vars)

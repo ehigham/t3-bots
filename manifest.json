@@ -103,6 +103,36 @@
           "enabledByDefault": true
         }
       ]
+    },
+    {
+      "id": "hygiene",
+      "title": "Hygiene",
+      "path": "hygiene",
+      "pinned": true,
+      "defaultThreadEnvMode": "local",
+      "defaultModelSelection": {
+        "instanceId": "claudeAgent",
+        "model": "claude-haiku-5-5"
+      },
+      "projectIcon": {
+        "kind": "lucide",
+        "name": "sparkles",
+        "color": "teal"
+      },
+      "schedules": [
+        {
+          "title": "Weekly workspace & thread hygiene",
+          "promptFile": "hygiene/prompt.md",
+          "schedule": {
+            "type": "fixed_time",
+            "timeOfDay": "09:30",
+            "weekdays": [1]
+          },
+          "bindToCurrentThread": false,
+          "freshSession": true,
+          "enabledByDefault": true
+        }
+      ]
     }
   ],
   "repoScripts": [

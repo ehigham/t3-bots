@@ -18,7 +18,7 @@ Audits T3 Code threads and local git worktrees (especially for `hail-is/hail`) o
   - **Only leave this thread active/unsettled (to notify the owner)** when there is at least one new cleanup candidate or an item's status newly became safe to prune (e.g., its PR merged since last week).
   - Otherwise, call `t3_thread_organize` with `action: "settle"` at the end of the turn so the owner is not pinged.
 - On owner approval (never during scheduled runs):
-  - `prune all safe`: archive every **Safe** thread via `t3_thread_organize(threadId, action: "archive")`, remove every **Safe** clean worktree via `git -C "$HAIL_REPO" worktree remove "<path>"`, run `git -C "$HAIL_REPO" worktree prune`, and update `"$BOT_HOME/memory/reported.md"`.
+  - `prune all safe`: archive every **Safe** thread via `t3_thread_organize(threadId, action: "archive")`, remove every **Safe** clean worktree via `git -C "$HAIL_REPO" worktree remove "<path>"`, delete any associated merged local branch (only if not `main`/`master` and verified to have no unpushed commits beyond the merged PR's `headRefOid`), run `git -C "$HAIL_REPO" worktree prune`, and update `"$BOT_HOME/memory/reported.md"`.
   - Named items: clean only the explicitly named threads/worktrees (only pass `--force` to `git worktree remove` if the owner explicitly approves deleting a dirty worktree).
 
 ## Never

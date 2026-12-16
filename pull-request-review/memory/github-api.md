@@ -10,7 +10,7 @@ gh api "/notifications?all=true&since=<LAST_CHECKED_ISO>&per_page=50" \
 Relevant reasons:
 - `review_requested` — review requested (directly or via team; inspect PR's `requested_reviewers` / `requested_teams` to note which)
 - `mention` — `@ehigham` mentioned
-- `comment` / `subscribed` / `state_change` — check if PR author != `ehigham` and someone else replied to a comment/thread `ehigham` participated in (ignore `reason == "author"` unless specifically `@ehigham`-mentioned in a new comment)
+- `author` / `comment` / `subscribed` / `state_change` — if PR `author == "ehigham"`, inspect new human comments/reviews and bot-raised code/review issues; if PR `author != "ehigham"`, check if someone else replied to a comment/thread `ehigham` participated in
 
 ## 2. Inspect a PR's details, comments, and review threads
 Given `repo` (`owner/name`) and PR `number` (from `subject.url`):
@@ -21,8 +21,8 @@ Given `repo` (`owner/name`) and PR `number` (from `subject.url`):
 - Inline review comments (full list to find threads where `ehigham` participated, then check new replies since `last_checked`):
   `gh api "/repos/<repo>/pulls/<n>/comments?per_page=100" --paginate --jq '.[] | {id, in_reply_to_id, path, line, original_line, user: .user.login, user_type: .user.type, created_at, html_url, body}'`
   A reply to `ehigham` is any comment with `user != "ehigham"`, `created_at > last_checked`, whose root comment (`in_reply_to_id` or `id`) belongs to a thread where `ehigham` has an earlier comment — or any comment mentioning `@ehigham`.
-- PR reviews (top-level review bodies that may `@ehigham`-mention or reply):
-  `gh api "/repos/<repo>/pulls/<n>/reviews?per_page=100" --jq '.[] | select(.submitted_at != null and .submitted_at > "<LAST_CHECKED_ISO>") | {id, user: .user.login, state, submitted_at, html_url, body}'`
+- PR reviews (top-level review bodies and review states, including human reviews and bot reviews that flag code issues):
+  `gh api "/repos/<repo>/pulls/<n>/reviews?per_page=100" --jq '.[] | select(.submitted_at != null and .submitted_at > "<LAST_CHECKED_ISO>") | {id, user: .user.login, user_type: .user.type, state, submitted_at, html_url, body}'`
 
 ## 3. Backup check for open review requests in `hail-is/hail`
 ```bash

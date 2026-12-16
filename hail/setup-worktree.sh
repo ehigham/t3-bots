@@ -8,6 +8,31 @@ COMMON_GIT_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
 MAIN_REPO="$(dirname "$COMMON_GIT_DIR")"
 WORKTREE_DIR="$(git rev-parse --show-toplevel)"
 
+refresh_upstream_main() {
+  git remote get-url upstream >/dev/null 2>&1 || return 0
+
+  local old_upstream head_sha new_upstream
+  old_upstream="$(git rev-parse --verify refs/remotes/upstream/main 2>/dev/null || true)"
+  head_sha="$(git rev-parse HEAD 2>/dev/null || true)"
+
+  if ! git fetch --quiet --no-tags upstream main; then
+    echo "warning: git fetch upstream main failed; keeping current upstream/main" >&2
+    return 0
+  fi
+
+  [ "$WORKTREE_DIR" = "$MAIN_REPO" ] && return 0
+  new_upstream="$(git rev-parse --verify refs/remotes/upstream/main 2>/dev/null || true)"
+  if [ -n "$old_upstream" ] && [ -n "$new_upstream" ] \
+    && [ "$head_sha" = "$old_upstream" ] \
+    && [ "$new_upstream" != "$old_upstream" ] \
+    && git symbolic-ref -q HEAD >/dev/null \
+    && [ -z "$(git status --porcelain)" ]; then
+    git merge --ff-only --quiet "$new_upstream"
+  fi
+}
+
+refresh_upstream_main
+
 detect_java_21() {
   if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/java" ]; then
     if "${JAVA_HOME}/bin/java" -version 2>&1 | grep -qE '"21(\.|")'; then

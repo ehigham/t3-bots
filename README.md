@@ -10,7 +10,7 @@ Portable T3 Code bot personas, memory, skills, schedules, and worktree setup scr
 - `pull-request-review/` — Notifies on PR review requests, `@ehigham` mentions, replies on others' PRs, merged `ehigham` PRs, and merge conflicts / stacked-PR drift against `upstream/main`; runs full checklist reviews or rebase breakouts on request.
 - `issues/` — Watches `hail-is/hail` for newly opened issues and supports on-demand investigation breakouts into a `hail` worktree thread.
 - `t3-hygiene/` — Weekly read-only audit of stale/merged T3 threads and `hail` worktrees, with one-reply archive & prune approval.
-- `hail/setup-worktree.sh` — Cross-platform `runOnWorktreeCreate` script (uv hardlink/reflink `.venv` + `-e hail/python` + Java 21 detection).
+- `hail/setup-worktree.sh` — Cross-platform `runOnWorktreeCreate` script (uv hardlink/reflink `.venv` + `-e hail/python` + Java 21 detection + IntelliJ IDEA / Mill BSP config copy).
 
 ## Setup on a new machine (Linux or macOS with `$ZDOTDIR` XDG vars)
 
